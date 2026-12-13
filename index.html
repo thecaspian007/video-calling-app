@@ -1,63 +1,69 @@
-<!-- <!DOCTYPE html>
-<html lang="en"> -->
-<head>
-    <link rel="shortcut icon" href="#">
-    <link rel="stylesheet" href="app.css">
-    <title> WebRTC APP </title>
-  </head>  
-  
-  <body> 
-    <div id="container" class="containerCss">
-    <h1 class="webRTCHeaderCss">WebRTC Simulation </h1>
-    <div id="selectRoom" class="selectRoomCss"> 
-      <label class="roomLabelCss">Type Room Name </label>
-      <input id="roomNumber" type="text" class="roomNumberCss"> 
-      <button id="goRoom" class="goRoomCss"> Connect </button>
-    </div>
-    </div>
-  
-    <div id="consultingRoom" style= "display:none" class="consultingRoomCss">
-      <video class="localVideoCss" id="localVideo" autoplay> </video>
-      <video class="remoteVideoCss" id="remoteVideo" autoplay> </video>
-    </div>
-
-  </body>
-
+<!DOCTYPE html>
+<html lang="en">
   <head>
-    <title>WebRTC Chatbot</title>
-</head>
-<body>
-    <div id="chatbox" class="chatboxCss">
-        <div id="chatlog" class="chatlogCss"></div>
-        <input type="text" id="userInput" class="userInputCss" placeholder="Type your message...">
-        <button id="toggleChat">Toggle Chat</button>
-        <button onclick="sendMessage()" class="goRoomCss">Send</button>
-    </div>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebRTC Video Calling App</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section id="selectRoom" class="lobby-card">
+        <h1>WebRTC Video Call</h1>
+        <p class="subtitle">Enter a room name to start or join a two-party peer connection.</p>
+        <form id="joinForm" class="join-form">
+          <label for="roomNumber" class="sr-only">Room name</label>
+          <input
+            id="roomNumber"
+            type="text"
+            class="room-input"
+            placeholder="e.g. standup-room"
+            required
+          />
+          <button id="goRoom" type="submit" class="btn-primary">Connect</button>
+        </form>
+        <p id="lobbyError" class="status-error" role="alert"></p>
+      </section>
 
-    <script>
-        async function sendMessage() {
-            const userInput = document.getElementById('userInput').value;
-            const chatlog = document.getElementById('chatlog');
-            
-            // Display user message in the chatlog
-            chatlog.innerHTML += `<div>You: ${userInput}</div>`;
-            
-            // Send user message to Dialogflow API
-            const response = await fetch('/api/dialogflow', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ message: userInput })
-            });
-            
-            const data = await response.json();
-            
-            // Display bot response in the chatlog
-            chatlog.innerHTML += `<div>Bot: ${data.message}</div>`;
-        }
-    </script>
-</body>
-  <script src="/socket.io/socket.io.js"> </script>
-  <script src="main.js"> </script>
-  
+      <section id="consultingRoom" class="call-shell hidden">
+        <header class="call-header">
+          <div>
+            <span id="roomBadge" class="badge">Room</span>
+            <span id="callStatus" class="status-text">Waiting for peer...</span>
+          </div>
+          <div class="call-controls">
+            <button id="toggleAudio" type="button" class="btn-secondary">Mute</button>
+            <button id="toggleVideo" type="button" class="btn-secondary">Hide Video</button>
+            <button id="toggleChat" type="button" class="btn-secondary">Chat</button>
+            <button id="leaveRoom" type="button" class="btn-danger">Leave</button>
+          </div>
+        </header>
+
+        <div class="call-body">
+          <div class="video-stage">
+            <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
+            <video id="localVideo" class="local-video" autoplay muted playsinline></video>
+          </div>
+
+          <aside id="chatbox" class="chatbox">
+            <div class="chat-header">Room Chat</div>
+            <div id="chatlog" class="chatlog"></div>
+            <form id="chatForm" class="chat-form">
+              <input
+                id="userInput"
+                type="text"
+                class="chat-input"
+                placeholder="Type a message..."
+                autocomplete="off"
+              />
+              <button type="submit" class="btn-primary">Send</button>
+            </form>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>

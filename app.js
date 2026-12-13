@@ -1,51 +1,89 @@
-const express = require('express')
-const app = express()
-let http = require('http').createServer(app)
-const port = process.env.PORT || 5000
+const path = require("path");
+const http = require("http");
+const express = require("express");
+const { Server } = require("socket.io");
 
-let io = require('socket.io')(http)
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+const port = Number(process.env.PORT) || 5000;
 
-app.use(express.static(__dirname, {index:'/index.html'}));
-http.listen(port, () => {
-})
+app.use(express.json());
+app.use(express.static(__dirname, { index: "index.html" }));
 
-io.on('connection', socket => {
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok", uptime: process.uptime() });
+});
 
-    socket.on('create or join', room => {
+io.on("connection", (socket) => {
+  socket.on("create or join", (rawRoom) => {
+    const room = String(rawRoom || "").trim();
+    if (!room) {
+      socket.emit("error_message", "Room name is required.");
+      return;
+    }
 
-        let myRoom = io.sockets.adapter.rooms.get(room)|| {size: 0}
-    
-        var numClients = myRoom.size
-    
-        if(numClients == 0){
-            socket.join(room)
-            socket.emit('created', room)  
-        }
-        else if(numClients == 1)
-        {
-            socket.join(room)
-            socket.emit('joined', room) 
-        }
-        else 
-        {
-            socket.emit('full', room) 
-        }
-    })
+    const activeRoom = io.sockets.adapter.rooms.get(room);
+    const numClients = activeRoom ? activeRoom.size : 0;
 
-    socket.on('ready', room => {
-        socket.broadcast.to(room).emit('ready')
-    })
+    if (numClients === 0) {
+      socket.join(room);
+      socket.data.room = room;
+      socket.emit("created", room);
+    } else if (numClients === 1) {
+      socket.join(room);
+      socket.data.room = room;
+      socket.emit("joined", room);
+    } else {
+      socket.emit("full", room);
+    }
+  });
 
-    socket.on('candidate', event => {
-        socket.broadcast.to(event.room).emit('candidate', event)
-    })
+  socket.on("ready", (room) => {
+    socket.to(room).emit("ready");
+  });
 
-    socket.on('offer', event => {
-        socket.broadcast.to(event.room).emit('offer', event.sdp)
-    })
-    
-    socket.on('answer', event => {
-        socket.broadcast.to(event.room).emit('answer', event.sdp)
-    })
-})
+  socket.on("offer", (event) => {
+    if (event && event.room) {
+      socket.to(event.room).emit("offer", event.sdp);
+    }
+  });
 
+  socket.on("answer", (event) => {
+    if (event && event.room) {
+      socket.to(event.room).emit("answer", event.sdp);
+    }
+  });
+
+  socket.on("candidate", (event) => {
+    if (event && event.room) {
+      socket.to(event.room).emit("candidate", event);
+    }
+  });
+
+  socket.on("chat_message", (event) => {
+    if (event && event.room && event.message) {
+      socket.to(event.room).emit("chat_message", {
+        message: String(event.message).slice(0, 500),
+      });
+    }
+  });
+
+  socket.on("leave", (room) => {
+    const targetRoom = room || socket.data.room;
+    if (!targetRoom) return;
+    socket.leave(targetRoom);
+    socket.to(targetRoom).emit("peer_left");
+    socket.data.room = null;
+  });
+
+  socket.on("disconnect", () => {
+    if (socket.data.room) {
+      socket.to(socket.data.room).emit("peer_left");
+    }
+  });
+});
+
+server.listen(port, () => {
+  console.log(`Video calling server listening on http://localhost:${port}`);
+});

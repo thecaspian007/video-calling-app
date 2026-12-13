@@ -1,132 +1,234 @@
-.selectRoomCss {
-    text-align: center;
-    margin-top: 70px;
-  }
-  
-.roomNumberCss {
-    width: 300px; /* Adjust the width as needed */
-    padding: 10px; /* Adjust the padding as needed */
-    margin: 10px; /* Adjust the margin as needed */
-  }
-  
-.goRoomCss {
-    background-color: green;
-    color: white;
-    border: none;
-    padding: 10px 20px; /* Adjust padding to increase button size */
-    cursor: pointer;
-  }
-  
-.goRoomCss:hover {
-    background-color: darkgreen; /* Change color on hover if desired */
-  }
+* {
+  box-sizing: border-box;
+}
 
-.consultingRoomCss {
-    display: flex;
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0b0e14;
+  color: #e8ecf4;
+  min-height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.lobby-card {
+  width: 100%;
+  max-width: 440px;
+  background: #111622;
+  border: 1px solid #20293d;
+  border-radius: 12px;
+  padding: 28px;
+  text-align: center;
+}
+
+.lobby-card h1 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
+.subtitle {
+  margin: 0 0 20px;
+  color: #94a3b8;
+  font-size: 0.92rem;
+}
+
+.join-form {
+  display: flex;
+  gap: 10px;
+}
+
+.room-input,
+.chat-input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #32405d;
+  background: #0b0e14;
+  color: #e8ecf4;
+  font-size: 0.95rem;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.btn-secondary {
+  background: #171e2e;
+  color: #e8ecf4;
+  border: 1px solid #32405d;
+}
+
+.btn-danger {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.status-error {
+  margin: 12px 0 0;
+  color: #f87171;
+  font-size: 0.85rem;
+}
+
+.call-shell {
+  width: 100%;
+  max-width: 1120px;
+  height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.call-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #111622;
+  border: 1px solid #20293d;
+  border-radius: 10px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(96, 165, 250, 0.15);
+  color: #60a5fa;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-right: 10px;
+}
+
+.status-text {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
+.call-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.call-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+}
+
+.video-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: #111622;
+  border: 1px solid #20293d;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.remote-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #07090e;
+}
+
+.local-video {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 220px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid #32405d;
+  background: #0b0e14;
+}
+
+.chatbox {
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  background: #111622;
+  border: 1px solid #20293d;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.chat-header {
+  padding: 12px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-bottom: 1px solid #20293d;
+}
+
+.chatlog {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.chat-msg {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #171e2e;
+  word-break: break-word;
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #20293d;
+}
+
+@media (max-width: 768px) {
+  .call-body {
     flex-direction: column;
-    position: relative;
-    height: 100vh; /* Full height of the viewport */
-    width: 100vw; /* Full width of the viewport */
   }
-  
-.localVideoCss {
-    width: 100%; /* Take up full width */
-    height: 100%; /* Take up full height */
+  .chatbox {
+    width: 100%;
+    height: 220px;
   }
-  
-.remoteVideoCss {
-    position: absolute;
-    bottom: 0px; /* Adjust the distance from the bottom as needed */
-    right: 20px; /* Adjust the distance from the right as needed */
-    width: 300px; /* Adjust the width of the remote video */
-    height: auto; /* Maintain aspect ratio */
-    border: 1px solid #ccc; /* Add border for visibility */
-    border-radius: 5px; /* Optional: Add border radius for aesthetics */
-    background-color: #fff; /* Optional: Add background color for aesthetics */
+  .local-video {
+    width: 130px;
   }
-
-.webRTCHeaderCss {
-    text-align: center; /* Align text in the center */
-    color: green; /* Change text color to green */
-    margin-top: 50px;
-  }
-
-.roomLabelCss {
-    font-size: 20px; /* Change the font size to 20 pixels */
-  }
-
-.body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh; /* Ensure full viewport height */
-    margin: 0; /* Remove default margin */
-  }
-  
-.containerCss {
-    text-align: center;
-  }
-
-.interactiveAreaCSS {
-    width: 80%; /* Adjust the width of the interactive area */
-    height: 300px; /* Adjust the height of the interactive area */
-    background: linear-gradient(to right, #4CAF50, #2196F3); /* Gradient background */
-    border-radius: 10px; /* Rounded corners */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  
-  /* Example hover effect */
-.interactiveAreaCss:hover {
-    transform: scale(1.05); /* Scale up on hover */
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2); /* Add shadow on hover */
-  }
-
-  
-.shape {
-    width: 50px;
-    height: 50px;
-    background-color: #FFC107;
-    border-radius: 50%;
-    animation: rotate 2s linear infinite; /* Rotate animation */
-  }
-
-  @keyframes rotate {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-.chatboxCss {
-    position: fixed;
-    bottom: 20px; /* Adjust the distance from the bottom as needed */
-    left: 20px; /* Adjust the distance from the left as needed */
-    background-color: white;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-    transition: max-height 0.3s ease-in-out; /* Add smooth transition */
-}
-
-.chatbox.collapsed {
-    max-height: 0; /* Initially collapsed */
-    overflow: hidden;
-}
-
-.chatlogCss {
-    max-height: 200px; /* Adjust as needed */
-    overflow-y: auto;
-}
-
-.userInputCss {
-    width: calc(100% - 70px); /* Adjust for button width */
-    margin-right: 10px;
-}
-
-.buttonCss {
-    width: 60px;
 }
